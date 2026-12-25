@@ -8,6 +8,11 @@ There are situations where the ability to switch between different versions of J
 useful. For example, if you want to test a project you're developing with the latest
 bleeding edge version without uninstalling the stable version of JDK, this utility can help.
 
+### Linux and macOS support
+
+JVMS supports Linux and macOS through SDKMAN. See the
+[SDKMAN provider guide](internal/sdkman/README.md) for setup and usage.
+
 ### Installation
 - [Download Now](https://github.com/ystyle/jvms/releases)
 - decompression zip and copy jvms.exe to a path what you want
@@ -113,7 +118,7 @@ between system reboots, so you only need to use jvms when you want to make a cha
 
 Overall, this project brings together some ideas, a few battle-hardened pieces of other modules, and support for newer versions of JDK.
 
-I also wrote a simple [data feed](http://github.com/ystyle/jvms) containing a list of jdk versions. It's free for anyone to use.
+I also wrote a simple [data feed](https://github.com/ystyle/jvms) containing a list of jdk versions. It's free for anyone to use.
 
 ### Configuration flags
 
