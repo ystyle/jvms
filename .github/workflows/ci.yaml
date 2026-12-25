@@ -1,10 +1,18 @@
 name: Build and tests
 
 on:
+  push:
+    branches: [new]
+  pull_request:
+    branches: [new]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -22,6 +30,9 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+
+      - name: Run go vet
+        run: go vet ./...
 
       - name: Run tests
         run: go test -mod=readonly -short ./...
