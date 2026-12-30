@@ -27,6 +27,7 @@ type Config struct {
 	CurrentJDKVersion        string `json:"current_jdk_version"`
 	OriginalPath             string `json:"original_path"`
 	Proxy                    string `json:"proxy"`
+	APISources               bool   `json:"api_sources"`
 	AllowAutoInstallSDKMAN   bool   `json:"allow_auto_install_sdkman"`
 	SDKMANInstallURL         string `json:"sdkman_install_url"`
 	DismissSDKInstallWarning bool   `json:"dismiss_sdk_install_warning"`
@@ -46,6 +47,7 @@ func NewConfig() *Config {
 		CacheEnabled:     true,
 		CacheTTL:         DefaultCacheTTL,
 		SDKMANInstallURL: DefaultSDKMANInstallURL,
+		APISources:       true,
 	}
 }
 

@@ -27,6 +27,10 @@ func configCommand(config *appcfg.Config) *cli.Command {
 				Usage: "set the download proxy; pass an empty value to clear it",
 			},
 			cli.StringFlag{
+				Name:  appcfg.APISourcesFlag,
+				Usage: "fetch versions from public Azul and Adoptium APIs (true or false)",
+			},
+			cli.StringFlag{
 				Name:  appcfg.AllowAutoInstallFlag,
 				Usage: "allow SDKMAN to be installed automatically (true or false)",
 			},
@@ -65,6 +69,10 @@ func configFunc(config *appcfg.Config) func(*cli.Context) error {
 
 		if c.IsSet(appcfg.ProxyFlag) {
 			next.Proxy = strings.TrimSpace(c.String(appcfg.ProxyFlag))
+		}
+
+		if err := next.SetBool(c, appcfg.APISourcesFlag, &next.APISources); err != nil {
+			return err
 		}
 
 		if err := next.SetBool(c, appcfg.AllowAutoInstallFlag, &next.AllowAutoInstallSDKMAN); err != nil {
@@ -108,6 +116,7 @@ func printConfig(w io.Writer, config *appcfg.Config) {
 	fmt.Fprintf(w, "  --%s=%s\n", appcfg.JavaHomeFlag, config.JavaHome)
 	fmt.Fprintf(w, "  --%s=%s\n", appcfg.OriginalPathFlag, config.OriginalPath)
 	fmt.Fprintf(w, "  --%s=%s  (empty clears it)\n", appcfg.ProxyFlag, config.Proxy)
+	fmt.Fprintf(w, "  --%s=%t  (false disables the public Azul and Adoptium APIs)\n", appcfg.APISourcesFlag, config.APISources)
 	fmt.Fprintf(w, "  --%s=%t  (true | false)\n", appcfg.AllowAutoInstallFlag, config.AllowAutoInstallSDKMAN)
 	fmt.Fprintf(w, "  --%s=%s  (HTTPS URL)\n", appcfg.SDKMANInstallURLFlag, config.SDKMANInstallURL)
 	fmt.Fprintf(w, "  --%s=%t  (true | false)\n", appcfg.DismissSDKInstallWarningFlag, config.DismissSDKInstallWarning)

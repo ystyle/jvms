@@ -40,7 +40,7 @@ func TestLoadSetsDefaultsForUnsetFields(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if c.JavaHome != DefaultJavaHome || c.OriginalPath != DefaultOriginalPath || c.CacheTTL != DefaultCacheTTL || !c.CacheEnabled {
+			if c.JavaHome != DefaultJavaHome || c.OriginalPath != DefaultOriginalPath || c.CacheTTL != DefaultCacheTTL || !c.CacheEnabled || !c.APISources {
 				t.Fatalf("unexpected defaults: %+v", c)
 			}
 
@@ -58,6 +58,7 @@ func TestConfigRoundTripAndRepeatedLoad(t *testing.T) {
 			JavaHome:                 "C:/Java/current",
 			CurrentJDKVersion:        "21",
 			OriginalPath:             "https://example.com/index.json",
+			APISources:               true,
 			SDKMANInstallURL:         DefaultSDKMANInstallURL,
 			DismissSDKInstallWarning: !legacy,
 			CacheEnabled:             false,
@@ -114,9 +115,23 @@ func TestConfigRoundTripAndRepeatedLoad(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if len(saved) != 9 || saved["Store"] != nil || saved["store"] != nil || saved["Download"] != nil || saved["download"] != nil {
+		if len(saved) != 10 || saved["Store"] != nil || saved["store"] != nil || saved["Download"] != nil || saved["download"] != nil {
 			t.Fatalf("unexpected persisted fields: %v", saved)
 		}
+	}
+}
+
+func TestLoadPreservesDisabledAPISources(t *testing.T) {
+	path := isolateConfig(t)
+	writeConfig(t, path, `{"original_path":"https://example.com/index.json","api_sources":false}`)
+
+	var config Config
+	if err := config.Load(); err != nil {
+		t.Fatal(err)
+	}
+
+	if config.APISources {
+		t.Fatal("api_sources=false was not preserved")
 	}
 }
 

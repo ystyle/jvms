@@ -42,7 +42,27 @@ func collectProviderVersions(
 				errs = append(errs, result.err)
 			}
 		case <-timeout:
-			return versions, errs, fmt.Errorf("timed out fetching JDK versions")
+			timeoutErr := fmt.Errorf("timed out fetching JDK versions after %s", providerFetchTimeout)
+			if !mute {
+				log.Printf("%s", timeoutErr)
+			}
+			errs = append(errs, timeoutErr)
+
+			// Keep draining so providers that are still running can finish and
+			// their goroutines can exit; do not discard the versions collected
+			// from providers that already succeeded.
+			go func() {
+				for range versionsOut {
+				}
+				for range results {
+				}
+			}()
+
+			if len(versions) == 0 {
+				return versions, errs, timeoutErr
+			}
+
+			return versions, errs, nil
 		}
 	}
 
