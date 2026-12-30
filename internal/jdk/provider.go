@@ -11,6 +11,12 @@ type jdkProvider interface {
 }
 
 func configuredProviders(config *appcfg.Config) []jdkProvider {
+	if !config.APISources {
+		return []jdkProvider{
+			originalProvider{url: config.OriginalPath},
+		}
+	}
+
 	return []jdkProvider{
 		azulProvider{},
 		originalProvider{url: config.OriginalPath},

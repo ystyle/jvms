@@ -25,7 +25,7 @@ func configContext(t *testing.T, cfg *appcfg.Config, args ...string) *cli.Contex
 }
 
 func TestConfigRejectsAllChangesWhenAnyOptionIsInvalid(t *testing.T) {
-	for _, invalidOption := range []string{"--cache_toggle=bad", "--cache_ttl=-1h", "--dismiss-sdk-install-warning=bad"} {
+	for _, invalidOption := range []string{"--cache_toggle=bad", "--cache_ttl=-1h", "--api_sources=bad", "--dismiss-sdk-install-warning=bad"} {
 		t.Run(invalidOption, func(t *testing.T) {
 			cfg := appcfg.NewConfig()
 			cfg.JavaHome = "test-original-java-home"
@@ -40,5 +40,18 @@ func TestConfigRejectsAllChangesWhenAnyOptionIsInvalid(t *testing.T) {
 				t.Errorf("rejected command must leave all settings unchanged: before %+v, after %+v", before, *cfg)
 			}
 		})
+	}
+}
+
+func TestConfigCanDisableAPISources(t *testing.T) {
+	cfg := appcfg.NewConfig()
+	ctx := configContext(t, cfg, "--api_sources=false")
+
+	if err := configFunc(cfg)(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	if cfg.APISources {
+		t.Fatal("api_sources should be false")
 	}
 }

@@ -1,11 +1,13 @@
 package jdk
 
 import (
+	"fmt"
 	"sync"
 	"time"
 )
 
-const providerFetchTimeout = 30 * time.Second
+// providerFetchTimeout is a variable so tests can shorten it.
+var providerFetchTimeout = 30 * time.Second
 
 type providerResult struct {
 	name string
@@ -50,9 +52,19 @@ func runProvider(
 ) {
 	defer wg.Done()
 
-	err := provider.Fetch(versionsOut)
-	results <- providerResult{
-		name: provider.Name(),
-		err:  err,
-	}
+	name := "unknown"
+	var err error
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("provider %s panicked: %v", name, r)
+		}
+
+		results <- providerResult{
+			name: name,
+			err:  err,
+		}
+	}()
+
+	name = provider.Name()
+	err = provider.Fetch(versionsOut)
 }

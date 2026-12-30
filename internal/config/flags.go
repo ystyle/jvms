@@ -4,6 +4,7 @@ const (
 	JavaHomeFlag                 = "java_home"
 	OriginalPathFlag             = "originalpath"
 	ProxyFlag                    = "proxy"
+	APISourcesFlag               = "api_sources"
 	AllowAutoInstallFlag         = "allow-auto-install-sdkman"
 	SDKMANInstallURLFlag         = "sdkman-install-url"
 	DismissSDKInstallWarningFlag = "dismiss-sdk-install-warning"

@@ -127,6 +127,7 @@ Use the same `java_home` and `originalpath` names with `init` and `config`:
 ```shell
 jvms config --java_home="C:/Program Files/jdk"
 jvms config --originalpath=https://example.com/index.json
+jvms config --api_sources=false
 jvms config --cache_toggle=true --cache_ttl=24h
 jvms switch --as_path "C:/Java/jdk-21"
 ```
@@ -169,6 +170,7 @@ Existing folder names containing spaces also work: quote the name, for example
   ```
 - copy this file to a static file server like nginx, apache etc.
 - run `jvms init --originalpath http://192.168.1.101/files/index.json` by the way, `jvms init --java_home` can modify default JAVA_HOME
+- for offline/intranet setups, run `jvms config --api_sources=false` so only the custom index is queried (the public Azul and Adoptium APIs stay enabled by default)
 - the run `jvms rls` or `jvms install x` will list or install  your jdk version
 
 ### create a jdk zip file

@@ -101,7 +101,9 @@ func GetJDK(download string, v string, url string) (string, bool) {
 
 func GetBytes(url string, timeout time.Duration) ([]byte, error) {
 	httpClient := *client
-	httpClient.Timeout = timeout
+	if timeout > 0 {
+		httpClient.Timeout = timeout
+	}
 
 	response, err := httpClient.Get(url)
 	if err != nil {
