@@ -45,6 +45,12 @@ func (m *service) Ensure() error {
 	}
 	defer os.Remove(installer)
 
+	// Consume authorization before execution, even if the installer is interrupted.
+	m.config.AllowAutoInstallSDKMAN = false
+	if err := m.config.Save(); err != nil {
+		return fmt.Errorf("save SDKMAN auto-install authorization reset: %w", err)
+	}
+
 	cmd := exec.Command("bash", installer)
 	cmd.Env = m.commandEnv()
 	cmd.Stdin = os.Stdin

@@ -32,7 +32,7 @@ func configCommand(config *appcfg.Config) *cli.Command {
 			},
 			cli.StringFlag{
 				Name:  appcfg.AllowAutoInstallFlag,
-				Usage: "allow SDKMAN to be installed automatically (true or false)",
+				Usage: "allow one automatic SDKMAN installation attempt (true or false)",
 			},
 			cli.StringFlag{
 				Name:  appcfg.SDKMANInstallURLFlag,

@@ -24,12 +24,17 @@ func TestSDKMANLiveInstaller(t *testing.T) {
 	home := t.TempDir()
 	t.Chdir(home)
 	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", home)
 	t.Setenv("ZDOTDIR", home)
 	t.Setenv("TMPDIR", home)
 	t.Setenv("BASH_ENV", "")
 	t.Setenv("SDKMAN_DIR", filepath.Join(home, ".sdkman"))
 
 	config := appconfig.NewConfig()
+	if err := config.Load(); err != nil {
+		t.Fatal(err)
+	}
+
 	if config.SDKMANInstallerMaxBytes != 24<<10 {
 		t.Fatalf("default installer limit = %d bytes, want 24 KiB", config.SDKMANInstallerMaxBytes)
 	}

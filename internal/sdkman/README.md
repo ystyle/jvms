@@ -32,6 +32,9 @@ jvms config --allow_auto_install_sdkman=true
 jvms init
 ```
 
+JVMS resets this permission just before running the installer. If the installer
+fails or is interrupted, enable it again before retrying.
+
 Open a new terminal after SDKMAN installation so its shell setup takes effect.
 
 ## Usage

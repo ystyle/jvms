@@ -92,7 +92,8 @@ func TestInstallerDownloadLimit(t *testing.T) {
 }
 
 func TestEnsureBootstrapsAndReusesSDKMAN(t *testing.T) {
-	installer := `mkdir -p "$SDKMAN_DIR/bin"
+	installer := `[[ $(<"$XDG_CONFIG_HOME/jvms/jvms.json") == *'"allow_auto_install_sdkman": false'* ]] || exit 1
+mkdir -p "$SDKMAN_DIR/bin"
 cat > "$SDKMAN_DIR/bin/sdkman-init.sh" <<'INIT'
 sdk() {
     [ "$1" = version ] || return 1
@@ -102,6 +103,10 @@ sdk() {
 INIT
 `
 	manager := bootstrapTestService(t, installer)
+	if err := manager.config.Save(); err != nil {
+		t.Fatal(err)
+	}
+
 	downloads := 0
 	manager.download = func(string) ([]byte, error) {
 		downloads++
@@ -112,8 +117,7 @@ INIT
 		t.Fatal(err)
 	}
 
-	// An existing installation must work even after bootstrap permission is revoked.
-	manager.config.AllowAutoInstallSDKMAN = false
+	// An existing installation must work without reauthorization.
 	if err := manager.Ensure(); err != nil {
 		t.Fatal(err)
 	}
@@ -138,6 +142,17 @@ INIT
 
 	if string(healthRuns) != "version\nversion\n" {
 		t.Fatalf("health checks = %q, want one per Ensure call", healthRuns)
+	}
+}
+
+func TestEnsureAbortsOnSaveFailure(t *testing.T) {
+	manager := bootstrapTestService(t, `mkdir -p "$SDKMAN_DIR"`)
+	t.Setenv("XDG_CONFIG_HOME", os.DevNull) // Not a directory.
+	if err := manager.Ensure(); err == nil || !strings.Contains(err.Error(), "save") {
+		t.Fatalf("expected a save failure, got %v", err)
+	}
+	if _, err := os.Stat(manager.dir); !os.IsNotExist(err) {
+		t.Fatal("installer ran despite save failure")
 	}
 }
 
@@ -188,6 +203,10 @@ INIT
 			err := manager.Ensure()
 			if err == nil || !strings.Contains(err.Error(), test.wantError) {
 				t.Fatalf("Ensure() error = %v, want %q", err, test.wantError)
+			}
+
+			if manager.config.AllowAutoInstallSDKMAN {
+				t.Fatal("installation failure restored authorization")
 			}
 
 			entries, err := os.ReadDir(os.Getenv("TMPDIR"))
@@ -258,7 +277,11 @@ func bootstrapTestService(t *testing.T, installer string) *service {
 	t.Setenv("BASH_ENV", "")
 	t.Setenv("SDKMAN_DIR", filepath.Join(t.TempDir(), "wrong-sdkman"))
 
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	config := appconfig.NewConfig()
+	if err := config.Load(); err != nil {
+		t.Fatal(err)
+	}
 	config.AllowAutoInstallSDKMAN = true
 
 	return &service{
