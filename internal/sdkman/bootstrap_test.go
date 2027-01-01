@@ -3,6 +3,10 @@
 package sdkman
 
 import (
+	"io"
+	"math"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -52,6 +56,39 @@ func TestDownloadInstallerUsesConfiguredURL(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer os.Remove(installer)
+}
+
+func TestInstallerDownloadLimit(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/declared" {
+			// Reading this incomplete body would return unexpected EOF instead of a size error.
+			w.Header().Set("Content-Length", "5")
+			return
+		}
+
+		w.(http.Flusher).Flush() // No Content-Length.
+		io.WriteString(w, "12345")
+	}))
+	defer server.Close()
+
+	config := appconfig.NewConfig()
+	manager := NewService(config).(*service)
+	config.SDKMANInstallerMaxBytes = 4
+	for _, path := range []string{"/declared", "/streamed"} {
+		if _, err := manager.download(server.URL + path); err == nil || !strings.Contains(err.Error(), "exceeds 4 bytes") {
+			t.Fatalf("%s: expected size error, got %v", path, err)
+		}
+	}
+
+	config.SDKMANInstallerMaxBytes = 5
+	if body, err := manager.download(server.URL + "/streamed"); err != nil || string(body) != "12345" {
+		t.Fatalf("download at exact limit = %q, %v", body, err)
+	}
+
+	config.SDKMANInstallerMaxBytes = math.MaxInt64
+	if _, err := manager.download(server.URL + "/streamed"); err == nil {
+		t.Fatal("download accepted a limit that overflows limit+1")
+	}
 }
 
 func TestEnsureBootstrapsAndReusesSDKMAN(t *testing.T) {

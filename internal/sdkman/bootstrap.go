@@ -11,8 +11,6 @@ import (
 	appconfig "github.com/ystyle/jvms/internal/config"
 )
 
-const maxInstallerSize = 10 << 20
-
 func (m *service) Ensure() error {
 	if _, err := os.Stat(m.initScript()); err == nil {
 		if err := requireSDKMANUser(); err != nil {
@@ -87,10 +85,6 @@ func (m *service) downloadInstaller() (string, error) {
 	body, err := m.download(installerURL)
 	if err != nil {
 		return "", fmt.Errorf("download SDKMAN installer: %w", err)
-	}
-
-	if len(body) > maxInstallerSize {
-		return "", errors.New("SDKMAN installer is unexpectedly large")
 	}
 
 	file, err := os.CreateTemp("", "jvms-sdkman-*.sh")

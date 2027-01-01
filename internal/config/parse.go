@@ -24,6 +24,14 @@ func ParseSDKMANInstallURL(value string) (string, error) {
 	return value, nil
 }
 
+func ValidateSDKMANInstallerMaxBytes(limit int64) error {
+	if limit <= 0 {
+		return fmt.Errorf("%s must be positive", SDKMANInstallerMaxBytesFlag)
+	}
+
+	return nil
+}
+
 func DefaultPlatformJavaHome() string {
 	if runtime.GOOS == "windows" {
 		return filepath.Join(os.Getenv("ProgramFiles"), "jdk")

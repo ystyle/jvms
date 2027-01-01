@@ -55,7 +55,7 @@ func NewService(config *appconfig.Config) Service {
 
 	manager.download = func(url string) ([]byte, error) {
 		httpclient.SetProxy(config.Proxy)
-		return httpclient.GetBytes(url, 2*time.Minute)
+		return httpclient.GetBytesLimited(url, 2*time.Minute, config.SDKMANInstallerMaxBytes)
 	}
 
 	return manager

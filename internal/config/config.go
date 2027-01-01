@@ -13,11 +13,12 @@ import (
 )
 
 const (
-	ProjectConfigDir        = "jvms"
-	ConfigFileName          = "jvms.json"
-	DefaultCacheTTL         = "24h"
-	DefaultOriginalPath     = "https://raw.githubusercontent.com/ystyle/jvms/new/jdkdlindex.json"
-	DefaultSDKMANInstallURL = "https://get.sdkman.io?ci=true"
+	ProjectConfigDir               = "jvms"
+	ConfigFileName                 = "jvms.json"
+	DefaultCacheTTL                = "24h"
+	DefaultOriginalPath            = "https://raw.githubusercontent.com/ystyle/jvms/new/jdkdlindex.json"
+	DefaultSDKMANInstallURL        = "https://get.sdkman.io?ci=true"
+	DefaultSDKMANInstallerMaxBytes = 24 << 10
 )
 
 var DefaultJavaHome = DefaultPlatformJavaHome()
@@ -30,6 +31,7 @@ type Config struct {
 	APISources               bool   `json:"api_sources"`
 	AllowAutoInstallSDKMAN   bool   `json:"allow_auto_install_sdkman"`
 	SDKMANInstallURL         string `json:"sdkman_install_url"`
+	SDKMANInstallerMaxBytes  int64  `json:"sdkman_installer_max_bytes"`
 	DismissSDKInstallWarning bool   `json:"dismiss_sdk_install_warning"`
 
 	CacheEnabled bool   `json:"cache_enabled"`
@@ -44,10 +46,11 @@ type Config struct {
 // NewConfig creates a new Config instance with default values
 func NewConfig() *Config {
 	return &Config{
-		CacheEnabled:     true,
-		CacheTTL:         DefaultCacheTTL,
-		SDKMANInstallURL: DefaultSDKMANInstallURL,
-		APISources:       true,
+		CacheEnabled:            true,
+		CacheTTL:                DefaultCacheTTL,
+		SDKMANInstallURL:        DefaultSDKMANInstallURL,
+		SDKMANInstallerMaxBytes: DefaultSDKMANInstallerMaxBytes,
+		APISources:              true,
 	}
 }
 
@@ -129,6 +132,10 @@ func (c *Config) Load() error {
 	}
 
 	if next.SDKMANInstallURL, err = ParseSDKMANInstallURL(next.SDKMANInstallURL); err != nil {
+		return err
+	}
+
+	if err := ValidateSDKMANInstallerMaxBytes(next.SDKMANInstallerMaxBytes); err != nil {
 		return err
 	}
 

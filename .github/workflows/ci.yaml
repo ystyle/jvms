@@ -35,7 +35,9 @@ jobs:
         run: go vet ./...
 
       - name: Run tests
-        run: go test -mod=readonly -short ./...
+        env:
+          JVMS_TEST_SDKMAN_INSTALL: "1"
+        run: go test -mod=readonly -count=1 ./...
 
   build:
     name: Build supported targets
