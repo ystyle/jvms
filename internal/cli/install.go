@@ -65,7 +65,12 @@ func installVersionWithOutput(manager platform.Provider, v string, output io.Wri
 		return err
 	}
 
-	fmt.Fprintf(output, "Installed JDK %s.\n", v)
+	if provider, ok := manager.(interface{ RequiresManualActivation() bool }); ok && provider.RequiresManualActivation() {
+		fmt.Fprintf(output, "Installed JDK %s. Use `jvms switch %s` to activate it.\n", v, v)
+	} else {
+		fmt.Fprintf(output, "Installed JDK %s.\n", v)
+	}
+
 	return nil
 }
 

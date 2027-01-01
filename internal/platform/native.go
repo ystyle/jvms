@@ -42,6 +42,8 @@ func (m *nativeManager) Installed() ([]Installation, error) { return m.service.I
 
 func (m *nativeManager) Install(version string) error { return m.service.Install(version) }
 
+func (m *nativeManager) RequiresManualActivation() bool { return true }
+
 func (m *nativeManager) Remove(version string) error { return m.service.Remove(version) }
 
 func (m *nativeManager) Switch(version string) error { return m.service.Switch(version) }
