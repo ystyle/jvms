@@ -28,7 +28,7 @@ With SDKMAN already installed, run `jvms init`. Otherwise follow
 JVMS to run its installation script (disabled by default):
 
 ```sh
-jvms config --allow-auto-install-sdkman=true
+jvms config --allow_auto_install_sdkman=true
 jvms init
 ```
 
@@ -46,5 +46,5 @@ the default. JVMS shows a warning in the CLI and install confirmations and
 records SDKMAN's actual current selection after installation. To hide the warning:
 
 ```sh
-jvms config --dismiss-sdk-install-warning=true
+jvms config --dismiss_sdk_install_warning=true
 ```

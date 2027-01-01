@@ -28,8 +28,8 @@ func configContext(t *testing.T, cfg *appcfg.Config, args ...string) *cli.Contex
 
 func TestConfigRejectsAllChangesWhenAnyOptionIsInvalid(t *testing.T) {
 	for _, invalidOption := range []string{
-		"--cache_toggle=bad", "--cache_ttl=-1h", "--api_sources=bad", "--dismiss-sdk-install-warning=bad",
-		"--sdkman-installer-max-bytes=0", "--sdkman-installer-max-bytes=-1",
+		"--cache_toggle=bad", "--cache_ttl=-1h", "--api_sources=bad", "--dismiss_sdk_install_warning=bad",
+		"--sdkman_installer_max_bytes=0", "--sdkman_installer_max_bytes=-1",
 	} {
 		t.Run(invalidOption, func(t *testing.T) {
 			cfg := appcfg.NewConfig()
@@ -64,7 +64,7 @@ func TestConfigCanDisableAPISources(t *testing.T) {
 func TestConfigSDKMANInstallerMaxBytes(t *testing.T) {
 	cfg := appcfg.NewConfig()
 	const customLimit = appcfg.DefaultSDKMANInstallerMaxBytes * 2
-	option := fmt.Sprintf("--sdkman-installer-max-bytes=%d", customLimit)
+	option := fmt.Sprintf("--sdkman_installer_max_bytes=%d", customLimit)
 	ctx := configContext(t, cfg, option)
 	var output bytes.Buffer
 	ctx.App.Writer = &output

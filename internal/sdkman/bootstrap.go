@@ -27,7 +27,7 @@ func (m *service) Ensure() error {
 	}
 
 	if !m.config.AllowAutoInstallSDKMAN {
-		return errors.New("SDKMAN is not installed; install it manually or enable automatic installation with `jvms config --allow-auto-install-sdkman=true`")
+		return fmt.Errorf("SDKMAN is not installed; install it manually or enable automatic installation with `jvms config --%s=true`", appconfig.AllowAutoInstallFlag)
 	}
 
 	if err := requireSDKMANUser(); err != nil {
