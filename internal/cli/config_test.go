@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"bytes"
 	"flag"
+	"fmt"
 	"reflect"
 	"testing"
 
@@ -25,7 +27,10 @@ func configContext(t *testing.T, cfg *appcfg.Config, args ...string) *cli.Contex
 }
 
 func TestConfigRejectsAllChangesWhenAnyOptionIsInvalid(t *testing.T) {
-	for _, invalidOption := range []string{"--cache_toggle=bad", "--cache_ttl=-1h", "--api_sources=bad", "--dismiss-sdk-install-warning=bad"} {
+	for _, invalidOption := range []string{
+		"--cache_toggle=bad", "--cache_ttl=-1h", "--api_sources=bad", "--dismiss_sdk_install_warning=bad",
+		"--sdkman_installer_max_bytes=0", "--sdkman_installer_max_bytes=-1",
+	} {
 		t.Run(invalidOption, func(t *testing.T) {
 			cfg := appcfg.NewConfig()
 			cfg.JavaHome = "test-original-java-home"
@@ -53,5 +58,21 @@ func TestConfigCanDisableAPISources(t *testing.T) {
 
 	if cfg.APISources {
 		t.Fatal("api_sources should be false")
+	}
+}
+
+func TestConfigSDKMANInstallerMaxBytes(t *testing.T) {
+	cfg := appcfg.NewConfig()
+	const customLimit = appcfg.DefaultSDKMANInstallerMaxBytes * 2
+	option := fmt.Sprintf("--sdkman_installer_max_bytes=%d", customLimit)
+	ctx := configContext(t, cfg, option)
+	var output bytes.Buffer
+	ctx.App.Writer = &output
+	if err := configFunc(cfg)(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	if cfg.SDKMANInstallerMaxBytes != customLimit || !bytes.Contains(output.Bytes(), []byte(option)) {
+		t.Fatalf("installer limit = %d, output: %s", cfg.SDKMANInstallerMaxBytes, output.String())
 	}
 }

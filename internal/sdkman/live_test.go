@@ -7,10 +7,43 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	appconfig "github.com/ystyle/jvms/internal/config"
 )
+
+// This test downloads and runs the official installer, so require explicit opt-in.
+func TestSDKMANLiveInstaller(t *testing.T) {
+	if testing.Short() || os.Getenv("JVMS_TEST_SDKMAN_INSTALL") != "1" {
+		t.Skip("set JVMS_TEST_SDKMAN_INSTALL=1 to run the live installer test")
+	}
+
+	home := t.TempDir()
+	t.Chdir(home)
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", home)
+	t.Setenv("ZDOTDIR", home)
+	t.Setenv("TMPDIR", home)
+	t.Setenv("BASH_ENV", "")
+	t.Setenv("SDKMAN_DIR", filepath.Join(home, ".sdkman"))
+
+	config := appconfig.NewConfig()
+	if err := config.Load(); err != nil {
+		t.Fatal(err)
+	}
+
+	if config.SDKMANInstallerMaxBytes != 24<<10 {
+		t.Fatalf("default installer limit = %d bytes, want 24 KiB", config.SDKMANInstallerMaxBytes)
+	}
+
+	config.AllowAutoInstallSDKMAN = true
+	if err := NewService(config).Ensure(); err != nil {
+		t.Fatal(err)
+	}
+}
 
 // Live checks bypass JVMS's cache. Use -count=1 to bypass Go's test cache.
 // SDKMAN absence and -short skip these checks.

@@ -60,6 +60,7 @@ func TestConfigRoundTripAndRepeatedLoad(t *testing.T) {
 			OriginalPath:             "https://example.com/index.json",
 			APISources:               true,
 			SDKMANInstallURL:         DefaultSDKMANInstallURL,
+			SDKMANInstallerMaxBytes:  32 << 10,
 			DismissSDKInstallWarning: !legacy,
 			CacheEnabled:             false,
 			CacheTTL:                 "45m",
@@ -74,6 +75,7 @@ func TestConfigRoundTripAndRepeatedLoad(t *testing.T) {
 		if legacy {
 			data = []byte(`{"java_home":"C:/Java/current","current_jdk_version":"21","original_path":"https://example.com/index.json","proxy":""}`)
 			want.CacheEnabled, want.CacheTTL = true, DefaultCacheTTL
+			want.SDKMANInstallerMaxBytes = 24 << 10
 		}
 
 		writeConfig(t, path, string(data))
@@ -115,7 +117,7 @@ func TestConfigRoundTripAndRepeatedLoad(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if len(saved) != 10 || saved["Store"] != nil || saved["store"] != nil || saved["Download"] != nil || saved["download"] != nil {
+		if len(saved) != 11 || saved["Store"] != nil || saved["store"] != nil || saved["Download"] != nil || saved["download"] != nil {
 			t.Fatalf("unexpected persisted fields: %v", saved)
 		}
 	}

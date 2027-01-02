@@ -3,6 +3,7 @@ package httpclient
 import (
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -100,6 +101,16 @@ func GetJDK(download string, v string, url string) (string, bool) {
 }
 
 func GetBytes(url string, timeout time.Duration) ([]byte, error) {
+	return GetBytesLimited(url, timeout, 0)
+}
+
+// GetBytesLimited caps the response body in bytes. A zero limit leaves it unrestricted.
+func GetBytesLimited(url string, timeout time.Duration, limit int64) ([]byte, error) {
+	// Leave room for the extra byte used to detect oversized responses.
+	if limit == math.MaxInt64 {
+		return nil, fmt.Errorf("response size limit %d is too large", limit)
+	}
+
 	httpClient := *client
 	if timeout > 0 {
 		httpClient.Timeout = timeout
@@ -111,12 +122,24 @@ func GetBytes(url string, timeout time.Duration) ([]byte, error) {
 	}
 	defer response.Body.Close()
 
+	var reader io.Reader = response.Body
+	if limit > 0 {
+		if response.ContentLength > limit {
+			return nil, fmt.Errorf("response exceeds %d bytes", limit)
+		}
+		reader = io.LimitReader(response.Body, limit+1)
+	}
+
+	body, err := io.ReadAll(reader)
+	if limit > 0 && int64(len(body)) > limit {
+		return nil, fmt.Errorf("response exceeds %d bytes", limit)
+	}
+
 	if response.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(response.Body)
 		return nil, fmt.Errorf("%s: %s", response.Status, body)
 	}
 
-	return io.ReadAll(response.Body)
+	return body, err
 }
 
 func GetRemoteTextFile(url string) (string, error) {

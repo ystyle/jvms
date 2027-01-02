@@ -11,8 +11,6 @@ import (
 	appconfig "github.com/ystyle/jvms/internal/config"
 )
 
-const maxInstallerSize = 10 << 20
-
 func (m *service) Ensure() error {
 	if _, err := os.Stat(m.initScript()); err == nil {
 		if err := requireSDKMANUser(); err != nil {
@@ -29,7 +27,7 @@ func (m *service) Ensure() error {
 	}
 
 	if !m.config.AllowAutoInstallSDKMAN {
-		return errors.New("SDKMAN is not installed; install it manually or enable automatic installation with `jvms config --allow-auto-install-sdkman=true`")
+		return fmt.Errorf("SDKMAN is not installed; install it manually or enable automatic installation with `jvms config --%s=true`", appconfig.AllowAutoInstallFlag)
 	}
 
 	if err := requireSDKMANUser(); err != nil {
@@ -46,6 +44,12 @@ func (m *service) Ensure() error {
 		return err
 	}
 	defer os.Remove(installer)
+
+	// Consume authorization before execution, even if the installer is interrupted.
+	m.config.AllowAutoInstallSDKMAN = false
+	if err := m.config.Save(); err != nil {
+		return fmt.Errorf("save SDKMAN auto-install authorization reset: %w", err)
+	}
 
 	cmd := exec.Command("bash", installer)
 	cmd.Env = m.commandEnv()
@@ -87,10 +91,6 @@ func (m *service) downloadInstaller() (string, error) {
 	body, err := m.download(installerURL)
 	if err != nil {
 		return "", fmt.Errorf("download SDKMAN installer: %w", err)
-	}
-
-	if len(body) > maxInstallerSize {
-		return "", errors.New("SDKMAN installer is unexpectedly large")
 	}
 
 	file, err := os.CreateTemp("", "jvms-sdkman-*.sh")

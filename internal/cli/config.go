@@ -32,11 +32,16 @@ func configCommand(config *appcfg.Config) *cli.Command {
 			},
 			cli.StringFlag{
 				Name:  appcfg.AllowAutoInstallFlag,
-				Usage: "allow SDKMAN to be installed automatically (true or false)",
+				Usage: "allow one automatic SDKMAN installation attempt (true or false)",
 			},
 			cli.StringFlag{
 				Name:  appcfg.SDKMANInstallURLFlag,
 				Usage: "set the HTTPS SDKMAN installer URL",
+			},
+			cli.Int64Flag{
+				Name:  appcfg.SDKMANInstallerMaxBytesFlag,
+				Usage: "set the maximum SDKMAN installer download size in bytes",
+				Value: appcfg.DefaultSDKMANInstallerMaxBytes,
 			},
 			cli.StringFlag{
 				Name:  appcfg.DismissSDKInstallWarningFlag,
@@ -92,6 +97,13 @@ func configFunc(config *appcfg.Config) func(*cli.Context) error {
 			next.SDKMANInstallURL = value
 		}
 
+		if c.IsSet(appcfg.SDKMANInstallerMaxBytesFlag) {
+			next.SDKMANInstallerMaxBytes = c.Int64(appcfg.SDKMANInstallerMaxBytesFlag)
+			if err := appcfg.ValidateSDKMANInstallerMaxBytes(next.SDKMANInstallerMaxBytes); err != nil {
+				return err
+			}
+		}
+
 		if err := next.SetBool(c, appcfg.CacheToggleFlag, &next.CacheEnabled); err != nil {
 			return err
 		}
@@ -119,6 +131,7 @@ func printConfig(w io.Writer, config *appcfg.Config) {
 	fmt.Fprintf(w, "  --%s=%t  (false disables the public Azul and Adoptium APIs)\n", appcfg.APISourcesFlag, config.APISources)
 	fmt.Fprintf(w, "  --%s=%t  (true | false)\n", appcfg.AllowAutoInstallFlag, config.AllowAutoInstallSDKMAN)
 	fmt.Fprintf(w, "  --%s=%s  (HTTPS URL)\n", appcfg.SDKMANInstallURLFlag, config.SDKMANInstallURL)
+	fmt.Fprintf(w, "  --%s=%d  (bytes)\n", appcfg.SDKMANInstallerMaxBytesFlag, config.SDKMANInstallerMaxBytes)
 	fmt.Fprintf(w, "  --%s=%t  (true | false)\n", appcfg.DismissSDKInstallWarningFlag, config.DismissSDKInstallWarning)
 	fmt.Fprintf(w, "  --%s=%t  (true | false)\n", appcfg.CacheToggleFlag, config.CacheEnabled)
 	fmt.Fprintf(w, "  --%s=%s  (duration, e.g. 30m or 24h)\n", appcfg.CacheTTLFlag, config.CacheTTL)

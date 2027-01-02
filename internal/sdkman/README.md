@@ -9,6 +9,9 @@ the host platform.
 Requires `bash`, `curl`, `zip`, and `unzip` on `PATH`. Run as your regular user
 without `sudo`. JVMS uses `SDKMAN_DIR` if set, otherwise `~/.sdkman`.
 
+The SDKMAN installer requires Bash 4 or newer. On macOS, run `brew install bash`,
+then `export PATH="$(brew --prefix bash)/bin:$PATH"` before `jvms init`.
+
 Download and extract the matching `.tar.gz` archive from the
 [releases page](https://github.com/ystyle/jvms/releases). Archive names
 start with `jvms_<version>_` and end with:
@@ -28,9 +31,12 @@ With SDKMAN already installed, run `jvms init`. Otherwise follow
 JVMS to run its installation script (disabled by default):
 
 ```sh
-jvms config --allow-auto-install-sdkman=true
+jvms config --allow_auto_install_sdkman=true
 jvms init
 ```
+
+JVMS resets this permission just before running the installer. If the installer
+fails or is interrupted, enable it again before retrying.
 
 Open a new terminal after SDKMAN installation so its shell setup takes effect.
 
@@ -46,5 +52,5 @@ the default. JVMS shows a warning in the CLI and install confirmations and
 records SDKMAN's actual current selection after installation. To hide the warning:
 
 ```sh
-jvms config --dismiss-sdk-install-warning=true
+jvms config --dismiss_sdk_install_warning=true
 ```
