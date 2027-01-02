@@ -34,6 +34,12 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
+      - name: Set up Bash 4+ for SDKMAN
+        if: runner.os == 'macOS'
+        run: |
+          brew install bash
+          echo "$(brew --prefix bash)/bin" >> "$GITHUB_PATH"
+
       - name: Run tests
         env:
           JVMS_TEST_SDKMAN_INSTALL: "1"

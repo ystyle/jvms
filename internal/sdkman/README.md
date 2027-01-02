@@ -9,6 +9,9 @@ the host platform.
 Requires `bash`, `curl`, `zip`, and `unzip` on `PATH`. Run as your regular user
 without `sudo`. JVMS uses `SDKMAN_DIR` if set, otherwise `~/.sdkman`.
 
+The SDKMAN installer requires Bash 4 or newer. On macOS, run `brew install bash`,
+then `export PATH="$(brew --prefix bash)/bin:$PATH"` before `jvms init`.
+
 Download and extract the matching `.tar.gz` archive from the
 [releases page](https://github.com/ystyle/jvms/releases). Archive names
 start with `jvms_<version>_` and end with:
